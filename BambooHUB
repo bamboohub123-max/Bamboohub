@@ -1,0 +1,301 @@
+-- BambooHUD - Blox Fruit Script
+-- Phiên bản: 2.6.9
+-- Executor: Delta / Xeno / Synapse Z
+
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local root = character:WaitForChild("HumanoidRootPart")
+local hum = character:WaitForChild("Humanoid")
+
+-- Khởi tạo GUI (Rayfield)
+local Rayfield = loadstring(game:HttpGet("https://raw.githubusercontent.com/Shark-101/Rayfield/main/source"))()
+local Window = Rayfield:CreateWindow({
+    Name = "BambooHUD",
+    LoadingTitle = "BambooHUD",
+    LoadingSubtitle = "by Bamboo Team",
+    ConfigurationSaving = { Enabled = true, FolderName = "BambooHUD", FileName = "Config" }
+})
+
+local MainTab = Window:CreateTab("Tổng Hợp")
+local FarmTab = Window:CreateTab("Auto Farm")
+local FruitTab = Window:CreateTab("Fruit Manager")
+local TeleportTab = Window:CreateTab("Teleport")
+local SeaTab = Window:CreateTab("Sea Progression")
+local RaceTab = Window:CreateTab("Race & Raid")
+local MiscTab = Window:CreateTab("Misc")
+
+-- Biến toàn cục
+_G.Bamboo = { AutoFarm = false, AutoQuest = false, AutoFish = false }
+_G.Fruit = { AutoGrab = false, AutoStore = false, AutoRandom = false }
+
+-- Hàm dịch chuyển
+local function TeleportTo(position)
+    if root then
+        root.CFrame = CFrame.new(position)
+    end
+end
+
+-- Hàm lấy quái gần nhất
+local function GetNearestMob()
+    local nearest, dist = nil, math.huge
+    for _, v in pairs(game:GetService("Workspace").Enemies:GetChildren()) do
+        if v:IsA("Model") and v:FindFirstChild("HumanoidRootPart") and v.HumanoidRootPart.Position.Y > 0 then
+            local d = (root.Position - v.HumanoidRootPart.Position).Magnitude
+            if d < dist then dist = d; nearest = v end
+        end
+    end
+    return nearest
+end
+
+-- [AUTO FARM]
+FarmTab:CreateToggle({
+    Name = "Auto Farm (Gom quái + nhận nhiệm vụ)",
+    CurrentValue = false,
+    Callback = function(Value)
+        _G.Bamboo.AutoFarm = Value
+        spawn(function()
+            while _G.Bamboo.AutoFarm do
+                local mob = GetNearestMob()
+                if mob and mob:FindFirstChild("HumanoidRootPart") then
+                    root.CFrame = mob.HumanoidRootPart.CFrame * CFrame.new(0, 0, 3)
+                    game:GetService("VirtualInputManager"):SendKeyEvent(true, "E", false, nil)
+                end
+                task.wait(0.1)
+            end
+        end)
+        spawn(function()
+            while _G.Bamboo.AutoFarm do
+                for _, v in pairs(game:GetService("Workspace").NPCs:GetChildren()) do
+                    if v:IsA("Model") and v:FindFirstChild("HumanoidRootPart") then
+                        local dist = (root.Position - v.HumanoidRootPart.Position).Magnitude
+                        if dist < 20 then
+                            root.CFrame = v.HumanoidRootPart.CFrame * CFrame.new(0, 0, 2)
+                            task.wait(0.3)
+                            game:GetService("VirtualInputManager"):SendKeyEvent(true, "E", false, nil)
+                        end
+                    end
+                end
+                task.wait(2)
+            end
+        end)
+    end
+})
+
+-- [AUTO CÂU CÁ]
+FarmTab:CreateToggle({
+    Name = "Auto Câu Cá",
+    CurrentValue = false,
+    Callback = function(Value)
+        _G.Bamboo.AutoFish = Value
+        spawn(function()
+            while _G.Bamboo.AutoFish do
+                local args = { [1] = "Fishing" }
+                game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer(unpack(args))
+                task.wait(10)
+            end
+        end)
+    end
+})
+
+-- [FRUIT MANAGER]
+FruitTab:CreateToggle({
+    Name = "Auto Kéo Fruit đến người chơi",
+    CurrentValue = false,
+    Callback = function(Value)
+        _G.Fruit.AutoGrab = Value
+        spawn(function()
+            while _G.Fruit.AutoGrab do
+                for _, v in pairs(game:GetService("Workspace").Fruits:GetChildren()) do
+                    if v:IsA("Model") and v:FindFirstChild("Handle") then
+                        root.CFrame = v.Handle.CFrame
+                        task.wait(0.3)
+                        game:GetService("VirtualInputManager"):SendKeyEvent(true, "E", false, nil)
+                    end
+                end
+                task.wait(0.5)
+            end
+        end)
+    end
+})
+
+FruitTab:CreateToggle({
+    Name = "Auto Cất Trái (Store Fruit)",
+    CurrentValue = false,
+    Callback = function(Value)
+        _G.Fruit.AutoStore = Value
+        spawn(function()
+            while _G.Fruit.AutoStore do
+                game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("StoreFruit")
+                task.wait(5)
+            end
+        end)
+    end
+})
+
+FruitTab:CreateButton({
+    Name = "Random Trái (1 lần)",
+    Callback = function()
+        game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("RandomFruit")
+    end
+})
+
+-- [TELEPORT - TẤT CẢ ĐẢO]
+local Islands = {
+    {"Jungle", -1150, 80, 1400},
+    {"Pirate Village", -700, 80, 700},
+    {"Marine Fort", -2400, 80, -1000},
+    {"Sky Islands", 0, 300, 0},
+    {"Frost Island", 4000, 80, -1000},
+    {"Cake Island", -3000, 80, 4000},
+    {"Sea of Treats", -3500, 80, 4500},
+    {"Hot and Cold", 2000, 80, 3000},
+    {"Dragon Island", 5000, 80, -2000},
+    {"Mirage Island", 6000, 80, 0},
+    {"Prehistoric Island", -4500, 80, -3000},
+    {"Kitsune Island", 7000, 80, 2000}
+}
+
+for _, info in ipairs(Islands) do
+    TeleportTab:CreateButton({
+        Name = "Teleport " .. info[1],
+        Callback = function()
+            TeleportTo(Vector3.new(info[2], info[3], info[4]))
+        end
+    })
+end
+
+-- [AUTO SEA 2 & SEA 3]
+SeaTab:CreateButton({
+    Name = "Auto Lên Sea 2",
+    Callback = function()
+        local args = { [1] = "SailBoat", [2] = "SecondSea" }
+        game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer(unpack(args))
+    end
+})
+
+SeaTab:CreateButton({
+    Name = "Auto Lên Sea 3",
+    Callback = function()
+        local args = { [1] = "SailBoat", [2] = "ThirdSea" }
+        game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer(unpack(args))
+    end
+})
+
+-- [RACE V2, V3, V4]
+RaceTab:CreateToggle({
+    Name = "Auto Turn Race V2",
+    CurrentValue = false,
+    Callback = function(Value)
+        spawn(function()
+            while Value do
+                game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("RaceV2")
+                task.wait(60)
+            end
+        end)
+    end
+})
+
+RaceTab:CreateToggle({
+    Name = "Auto Turn Race V3",
+    CurrentValue = false,
+    Callback = function(Value)
+        spawn(function()
+            while Value do
+                game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("RaceV3")
+                task.wait(60)
+            end
+        end)
+    end
+})
+
+RaceTab:CreateToggle({
+    Name = "Auto Turn Race V4 (Yêu cầu đã có V3)",
+    CurrentValue = false,
+    Callback = function(Value)
+        spawn(function()
+            while Value do
+                game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("RaceV4")
+                task.wait(60)
+            end
+        end)
+    end
+})
+
+-- [AUTO RAID]
+RaceTab:CreateToggle({
+    Name = "Auto Raid (Mua chip bằng tiền)",
+    CurrentValue = false,
+    Callback = function(Value)
+        spawn(function()
+            while Value do
+                game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("BuyRaidChip")
+                task.wait(1)
+                game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("StartRaid")
+                task.wait(30)
+            end
+        end)
+    end
+})
+
+RaceTab:CreateToggle({
+    Name = "Auto Raid (Mua chip bằng Fruit)",
+    CurrentValue = false,
+    Callback = function(Value)
+        spawn(function()
+            while Value do
+                game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("BuyRaidChipFruit")
+                task.wait(1)
+                game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("StartRaid")
+                task.wait(30)
+            end
+        end)
+    end
+})
+
+-- [MISC - Thêm chức năng bổ sung]
+MiscTab:CreateSlider({
+    Name = "Tốc độ di chuyển (WalkSpeed)",
+    Min = 16,
+    Max = 200,
+    Default = 16,
+    Callback = function(Value)
+        hum.WalkSpeed = Value
+    end
+})
+
+MiscTab:CreateSlider({
+    Name = "Sức bật (JumpPower)",
+    Min = 50,
+    Max = 500,
+    Default = 50,
+    Callback = function(Value)
+        hum.JumpPower = Value
+    end
+})
+
+MiscTab:CreateToggle({
+    Name = "Vô hạn năng lượng",
+    CurrentValue = false,
+    Callback = function(Value)
+        while Value do
+            player.Character.Stamina.Value = 100
+            task.wait(0.1)
+        end
+    end
+})
+
+MiscTab:CreateButton({
+    Name = "Redeem All Codes",
+    Callback = function()
+        for _, code in ipairs({"FUDD10", "BIGNEWS", "SUB2GAMERROBOT"}) do
+            game:GetService("ReplicatedStorage").Remotes.Redeem:InvokeServer(code)
+        end
+    end
+})
+
+-- [THÔNG BÁO SẴN SÀNG]
+Rayfield:Notify({
+    Title = "BambooHUD",
+    Content = "Đã tải thành công!",
+    Duration = 3
+})

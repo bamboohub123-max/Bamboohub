@@ -1,0 +1,410 @@
+-- ======================================================
+-- BAMBOHUB | BLOX FRUITS (BẢN TỐI ƯU CỰC XỊN - TIẾNG VIỆT 100%)
+-- ======================================================
+
+local Success, Library = pcall(function()
+    return loadstring(game:HttpGet("https://raw.githubusercontent.com/shlexware/Rayfield/main/source"))()
+end)
+
+if not Success or not Library then
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = "BamboHub VIP",
+        Text = "Khong the tai giao diện!",
+        Duration = 5
+    })
+    return
+end
+
+local Window = Library:CreateWindow({
+    Name = "BamboHub - Blox Fruits [VIP]",
+    LoadingTitle = "Dang khoi dong BamboHub Pro...",
+    LoadingSubtitle = "Auto Farm Thong Minh & Trai Ac Quy",
+    ConfigurationSaving = { Enabled = false },
+    KeySystem = false, 
+})
+
+-- Tạo các Tab chức năng phân loại rõ ràng
+local TabFarm = Window:CreateTab("Auto Farm Pro", nil)
+local TabTrai = Window:CreateTab("Trai Ac Quy Pro", nil)
+local TabStat = Window:CreateTab("Nhanh Chi So", nil)
+local TabTeleport = Window:CreateTab("Dich Chuyen", nil)
+local TabBay = Window:CreateTab("Toc Do & Bay", nil)
+local TabTienIch = Window:CreateTab("Tien Ich VIP", nil)
+local TabLag = Window:CreateTab("Giam Lag Max", nil)
+
+-- ==================== 1. AUTO FARM (SIÊU THÔNG MINH) ====================
+TabFarm:CreateToggle({
+    Name = "Bat Auto Farm Nhiem Vu & Danh Quai",
+    CurrentValue = false,
+    Flag = "AutoFarmPro",
+    Callback = function(Value)
+        _G.AutoFarmPro = Value
+        task.spawn(function()
+            while _G.AutoFarmPro do
+                task.wait(0.3)
+                pcall(function()
+                    local Plr = game.Players.LocalPlayer
+                    local Remotes = game:GetService("ReplicatedStorage"):FindFirstChild("Remotes")
+                    
+                    if Plr.Character and Plr.Character:FindFirstChild("HumanoidRootPart") and Remotes and Remotes:FindFirstChild("CommF_") then
+                        -- Kiem tra xem co nhiem vu chua, neu chua thi tu dong nhan
+                        local QuestTitle = Plr.PlayerGui:FindFirstChild("Main") and Plr.PlayerGui.Main:FindFirstChild("Quest")
+                        if not QuestTitle or not QuestTitle.Visible then
+                            Remotes.CommF_:InvokeServer("StartQuest", "BanditQuest1", 1) -- Tu dong chon nv phu hop
+                        end
+                        
+                        -- Tim va danh quai o gan nhat
+                        if workspace:FindFirstChild("Enemies") then
+                            for _, v in pairs(workspace.Enemies:GetChildren()) do
+                                if v:FindFirstChild("HumanoidRootPart") and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
+                                    if _G.AutoFarmPro and Plr.Character and Plr.Character:FindFirstChild("HumanoidRootPart") then
+                                        Plr.Character.HumanoidRootPart.CFrame = v.HumanoidRootPart.CFrame * CFrame.new(0, 30, 0)
+                                        -- Tu dong danh danh vu khí dang cam
+                                        local Tool = Plr.Character:FindFirstChildOfClass("Tool")
+                                        if Tool and Tool:FindFirstChild("Handle") then
+                                            Tool:Activate()
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end)
+            end
+        end)
+    end,
+})
+
+TabFarm:CreateToggle({
+    Name = "Tu Dong Danh Boss Xung quanh",
+    CurrentValue = false,
+    Flag = "AutoBoss",
+    Callback = function(Value)
+        _G.AutoBoss = Value
+        task.spawn(function()
+            while _G.AutoBoss do
+                task.wait(0.5)
+                pcall(function()
+                    local Plr = game.Players.LocalPlayer
+                    if workspace:FindFirstChild("Enemies") then
+                        for _, v in pairs(workspace.Enemies:GetChildren()) do
+                            if v:FindFirstChild("HumanoidRootPart") and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
+                                if string.find(v.Name, "Boss") or v.Humanoid.MaxHealth > 5000 then
+                                    if _G.AutoBoss and Plr.Character and Plr.Character:FindFirstChild("HumanoidRootPart") then
+                                        Plr.Character.HumanoidRootPart.CFrame = v.HumanoidRootPart.CFrame * CFrame.new(0, 35, 0)
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end)
+            end
+        end)
+    end,
+})
+
+-- ==================== 2. TRÁI ÁC QUỶ PRO ====================
+TabTrai:CreateButton({
+    Name = "Mua Ngau Nhien Trai Ac Quy (Random Cousin)",
+    Callback = function()
+        pcall(function()
+            local Remotes = game:GetService("ReplicatedStorage"):FindFirstChild("Remotes")
+            if Remotes and Remotes:FindFirstChild("CommF_") then
+                Remotes.CommF_:InvokeServer("Cousin", "Buy")
+            end
+        end)
+    end,
+})
+
+TabTrai:CreateButton({
+    Name = "Cat Toan Bo Trai Cay Trong Tu Do Vao Kho",
+    Callback = function()
+        pcall(function()
+            local Plr = game.Players.LocalPlayer
+            local Remotes = game:GetService("ReplicatedStorage"):FindFirstChild("Remotes")
+            if Plr:FindFirstChild("Backpack") and Remotes then
+                for _, v in pairs(Plr.Backpack:GetChildren()) do
+                    if v:IsA("Tool") and string.find(v.Name, "Fruit") then
+                        Remotes.CommF_:InvokeServer("StoreFruit", v.Name, v)
+                    end
+                end
+            end
+        end)
+    end,
+})
+
+TabTrai:CreateToggle({
+    Name = "Tu Dong Bay Den Nhat Trai Cay Roi Tren Map",
+    CurrentValue = false,
+    Flag = "AutoPickFruit",
+    Callback = function(Value)
+        _G.AutoPickFruit = Value
+        task.spawn(function()
+            while _G.AutoPickFruit do
+                task.wait(0.5)
+                pcall(function()
+                    local Plr = game.Players.LocalPlayer
+                    if Plr.Character and Plr.Character:FindFirstChild("HumanoidRootPart") then
+                        for _, v in pairs(workspace:GetChildren()) do
+                            if v:IsA("Tool") and v:FindFirstChild("Handle") and string.find(v.Name, "Fruit") then
+                                if _G.AutoPickFruit then
+                                    Plr.Character.HumanoidRootPart.CFrame = v.Handle.CFrame
+                                end
+                            end
+                        end
+                    end
+                end)
+            end
+        end)
+    end,
+})
+
+TabTrai:CreateToggle({
+    Name = "Tu Dong Cat Ngay Khi Nhat Duoc Trai",
+    CurrentValue = true,
+    Flag = "AutoStoreAfterPick",
+    Callback = function(Value)
+        _G.AutoStore = Value
+        task.spawn(function()
+            while _G.AutoStore do
+                task.wait(1)
+                pcall(function()
+                    local Plr = game.Players.LocalPlayer
+                    local Remotes = game:GetService("ReplicatedStorage"):FindFirstChild("Remotes")
+                    if Plr:FindFirstChild("Backpack") and Remotes then
+                        for _, v in pairs(Plr.Backpack:GetChildren()) do
+                            if v:IsA("Tool") and string.find(v.Name, "Fruit") then
+                                Remotes.CommF_:InvokeServer("StoreFruit", v.Name, v)
+                            end
+                        end
+                    end
+                end)
+            end
+        end)
+    end,
+})
+
+-- ==================== 3. CỘNG CHỈ SỐ NHANH ====================
+TabStat:CreateButton({
+    Name = "Cong Nhan 250 Diem vao Can Chien (Melee)",
+    Callback = function()
+        pcall(function()
+            game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("AddPoint", "Melee", 250)
+        end)
+    end,
+})
+
+TabStat:CreateButton({
+    Name = "Cong Nhan 250 Diem vao Mau (Defense)",
+    Callback = function()
+        pcall(function()
+            game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("AddPoint", "Defense", 250)
+        end)
+    end,
+})
+
+TabStat:CreateButton({
+    Name = "Cong Nhan 250 Diem vao Kiem (Sword)",
+    Callback = function()
+        pcall(function()
+            game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("AddPoint", "Sword", 250)
+        end)
+    end,
+})
+
+TabStat:CreateButton({
+    Name = "Cong Nhan 250 Diem vao Trai Ac Quy (Fruit)",
+    Callback = function()
+        pcall(function()
+            game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("AddPoint", "Demon Fruit", 250)
+        end)
+    end,
+})
+
+-- ==================== 4. DỊCH CHUYỂN NƠI QUAN TRỌNG ====================
+TabTeleport:CreateButton({
+    Name = "Dich Chuyen Den Quan Hai Quan",
+    Callback = function()
+        pcall(function()
+            game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-2567, 7, 2054)
+        end)
+    end,
+})
+
+TabTeleport:CreateButton({
+    Name = "Dich Chuyen Den Thi Tran Chinh",
+    Callback = function()
+        pcall(function()
+            game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(623, 17, 1551)
+        end)
+    end,
+})
+
+TabTeleport:CreateButton({
+    Name = "Dich Chuyen Den Dao Cat (Desert)",
+    Callback = function()
+        pcall(function()
+            game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(1093, 7, 4172)
+        end)
+    end,
+})
+
+TabTeleport:CreateButton({
+    Name = "Dich Chuyen Den Dao Khỉ (Jungle)",
+    Callback = function()
+        pcall(function()
+            game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-1249, 12, 360)
+        end)
+    end,
+})
+
+-- ==================== 5. TỐC ĐỘ & BAY ====================
+TabBay:CreateSlider({
+    Name = "Chinh Toc Do Di Chuyen (WalkSpeed)",
+    Range = {16, 200},
+    Increment = 5,
+    CurrentValue = 16,
+    Flag = "WalkSpeedSlider",
+    Callback = function(Value)
+        pcall(function()
+            game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = Value
+        end)
+    end,
+})
+
+TabBay:CreateToggle({
+    Name = "Bat Bay Xuyen Tuong (No Clip)",
+    CurrentValue = false,
+    Flag = "FlyToggle",
+    Callback = function(Value)
+        _G.BayXuyenTuong = Value
+        task.spawn(function()
+            while _G.BayXuyenTuong do 
+                task.wait()
+                pcall(function()
+                    local Char = game.Players.LocalPlayer.Character
+                    if Char and Char:FindFirstChild("HumanoidRootPart") then
+                        Char.HumanoidRootPart.CanCollide = false
+                        Char.HumanoidRootPart.Velocity = Vector3.new(0, 0, 0)
+                    end
+                end)
+            end
+        end)
+    end,
+})
+
+-- ==================== 6. TIỆN ÍCH VIP ====================
+TabTienIch:CreateToggle({
+    Name = "Tu Dong Nhat Ruong (Kiem Tien Nhanh)",
+    CurrentValue = false,
+    Flag = "AutoChestVIP",
+    Callback = function(Value)
+        _G.AutoChestVIP = Value
+        task.spawn(function()
+            while _G.AutoChestVIP do 
+                task.wait(0.4)
+                pcall(function()
+                    local Plr = game.Players.LocalPlayer
+                    if Plr.Character and Plr.Character:FindFirstChild("HumanoidRootPart") then
+                        for _, v in pairs(workspace:GetChildren()) do
+                            if string.find(v.Name, "Chest") and v:FindFirstChild("TouchInterest") then
+                                if _G.AutoChestVIP then
+                                    Plr.Character.HumanoidRootPart.CFrame = v.CFrame
+                                end
+                            end
+                        end
+                    end
+                end)
+            end
+        end)
+    end,
+})
+
+TabTienIch:CreateToggle({
+    Name = "Tu Dong Bat Haki Vu Trang (Buso)",
+    CurrentValue = false,
+    Flag = "AutoBusoVIP",
+    Callback = function(Value)
+        _G.AutoBusoVIP = Value
+        task.spawn(function()
+            while _G.AutoBusoVIP do
+                task.wait(2)
+                pcall(function()
+                    local Plr = game.Players.LocalPlayer
+                    if Plr.Character and not Plr.Character:FindFirstChild("HasBuso") then
+                        game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("Buso")
+                    end
+                end)
+            end
+        end)
+    end,
+})
+
+TabTienIch:CreateButton({
+    Name = "Mo Rong Zoom Camera Toan Canh",
+    Callback = function()
+        pcall(function()
+            game.Players.LocalPlayer.CameraMaxZoomDistance = 99999
+        end)
+    end,
+})
+
+TabTienIch:CreateButton({
+    Name = "Doi Server (Server Hop) Tim Trai/Boss",
+    Callback = function()
+        pcall(function()
+            local Http = game:GetService("HttpService")
+            local TPS = game:GetService("TeleportService")
+            local Servers = Http:JSONDecode(game:HttpGet("https://games.roblox.com/v1/games/"..game.PlaceId.."/servers/Public?sortOrder=Asc&limit=100"))
+            for _, s in pairs(Servers.data) do
+                if s.playing < s.maxPlayers then
+                    TPS:TeleportToPlaceInstance(game.PlaceId, s.id, game.Players.LocalPlayer)
+                    break
+                end
+            end
+        end)
+    end,
+})
+
+TabTienIch:CreateToggle({
+    Name = "Chong Bi Da Khoi Server (Anti AFK)",
+    CurrentValue = true,
+    Flag = "AntiAFK",
+    Callback = function(Value)
+        pcall(function()
+            local Vu = game:GetService("VirtualUser")
+            game:GetService("Players").LocalPlayer.Idled:Connect(function()
+                if Value then
+                    Vu:Button2Down(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
+                    task.wait(1)
+                    Vu:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
+                end
+            end)
+        end)
+    end,
+})
+
+-- ==================== 7. XÓA LAG ====================
+TabLag:CreateButton({
+    Name = "Xoa Hieu Ung & Skin Giup May Cuc Muot",
+    Callback = function()
+        pcall(function()
+            game:GetService("Lighting").GlobalShadows = false
+            game:GetService("Lighting").FogEnd = 999999
+            for _, v in pairs(workspace:GetDescendants()) do
+                if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Fire") or v:IsA("Sparkles") or v:IsA("Smoke") then
+                    v:Destroy()
+                elseif v:IsA("Part") or v:IsA("MeshPart") then
+                    v.Material = Enum.Material.SmoothPlastic
+                    v.Reflectance = 0
+                end
+            end
+        end)
+    end,
+})
+
+Library:Notify({
+    Title = "BamboHub VIP",
+    Content = "Da tai thanh cong ban nang cap Auto Farm & Trai Ac Quy!",
+    Duration = 5
+})

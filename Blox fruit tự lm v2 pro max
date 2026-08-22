@@ -1,0 +1,255 @@
+-- ======================================================
+-- BAMBOHUB PRO MAX | BLOX FRUITS (BẢN GIAO DIỆN UI THUẦN)
+-- ======================================================
+
+local CoreGui = game:GetService("CoreGui")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- Xóa menu cũ nếu có để tránh trùng lặp
+if CoreGui:FindFirstChild("BamboHubProMax") then
+    CoreGui.BamboHubProMax:Destroy()
+end
+
+-- Tạo ScreenGui chính
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "BamboHubProMax"
+ScreenGui.Parent = CoreGui
+ScreenGui.ResetOnSpawn = false
+
+-- Khung Menu Chính
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+MainFrame.Position = UDim2.new(0.5, -225, 0.5, -175)
+MainFrame.Size = UDim2.new(0, 450, 0, 350)
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 10)
+MainCorner.Parent = MainFrame
+
+-- Tiêu đề
+local Title = Instance.new("TextLabel")
+Title.Parent = MainFrame
+Title.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+Title.Size = UDim2.new(1, 0, 0, 45)
+Title.Font = Enum.Font.SourceSansBold
+Title.Text = "  BamboHub Pro Max - Blox Fruits [VIP]"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 16
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 10)
+TitleCorner.Parent = Title
+
+-- Nút Đóng (X)
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Parent = Title
+CloseBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseBtn.Position = UDim2.new(1, -40, 0.15, 0)
+CloseBtn.Size = UDim2.new(0, 32, 0, 32)
+CloseBtn.Font = Enum.Font.SourceSansBold
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 14
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 8)
+CloseCorner.Parent = CloseBtn
+
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- Khung chứa danh sách chức năng (Cuộn được)
+local ScrollingFrame = Instance.new("ScrollingFrame")
+ScrollingFrame.Parent = MainFrame
+ScrollingFrame.BackgroundTransparency = 1
+ScrollingFrame.Position = UDim2.new(0, 10, 0, 55)
+ScrollingFrame.Size = UDim2.new(1, -20, 1, -65)
+ScrollingFrame.CanvasSize = UDim2.new(0, 0, 2.5, 0)
+ScrollingFrame.ScrollBarThickness = 6
+
+local UIListLayout = Instance.new("UIListLayout")
+UIListLayout.Parent = ScrollingFrame
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+UIListLayout.Padding = UDim.new(0, 8)
+
+-- Hàm tạo nút bấm chức năng nhanh gọn
+local function CreateButton(name, callback)
+    local btn = Instance.new("TextButton")
+    btn.Parent = ScrollingFrame
+    btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    btn.Size = UDim2.new(1, 0, 0, 40)
+    btn.Font = Enum.Font.SourceSansBold
+    btn.Text = name
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextSize = 14
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 6)
+    corner.Parent = btn
+    
+    btn.MouseButton1Click:Connect(callback)
+    return btn
+end
+
+-- ==================== CÁC TÍNH NĂNG CHÍNH ====================
+
+-- 1. Auto Farm
+CreateButton("Bat/Tat Auto Farm Nhiem Vu & Quai", function()
+    _G.AutoFarmUI = not _G.AutoFarmUI
+    print("Auto Farm: " .. tostring(_G.AutoFarmUI))
+    task.spawn(function()
+        while _G.AutoFarmUI do
+            task.wait(0.4)
+            pcall(function()
+                if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                    local Remotes = game:GetService("ReplicatedStorage"):FindFirstChild("Remotes")
+                    if Remotes and Remotes:FindFirstChild("CommF_") then
+                        Remotes.CommF_:InvokeServer("StartQuest", "BanditQuest1", 1)
+                    end
+                    if workspace:FindFirstChild("Enemies") then
+                        for _, v in pairs(workspace.Enemies:GetChildren()) do
+                            if v:FindFirstChild("HumanoidRootPart") and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
+                                if _G.AutoFarmUI and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                                    LocalPlayer.Character.HumanoidRootPart.CFrame = v.HumanoidRootPart.CFrame * CFrame.new(0, 30, 0)
+                                end
+                            end
+                        end
+                    end
+                end
+            end)
+        end
+    end)
+end)
+
+-- 2. Mua Trái Ác Quỷ Ngẫu Nhiên
+CreateButton("Mua Ngau Nhien Trai Ac Quy (Cousin)", function()
+    pcall(function()
+        game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("Cousin", "Buy")
+    end)
+end)
+
+-- 3. Cất Trái Cây Vào Kho
+CreateButton("Cat Toan Bo Trai Cay Trong Tu Do Vao Kho", function()
+    pcall(function()
+        local Remotes = game:GetService("ReplicatedStorage"):FindFirstChild("Remotes")
+        if LocalPlayer:FindFirstChild("Backpack") and Remotes then
+            for _, v in pairs(LocalPlayer.Backpack:GetChildren()) do
+                if v:IsA("Tool") and string.find(v.Name, "Fruit") then
+                    Remotes.CommF_:InvokeServer("StoreFruit", v.Name, v)
+                end
+            end
+        end
+    end)
+end)
+
+-- 4. Tự Động Nhặt Trái Cây Trên Map
+CreateButton("Bat/Tat Tu Dong Bay Den Nhat Trai Cay Roi", function()
+    _G.AutoPickFruit = not _G.AutoPickFruit
+    task.spawn(function()
+        while _G.AutoPickFruit do
+            task.wait(0.5)
+            pcall(function()
+                if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                    for _, v in pairs(workspace:GetChildren()) do
+                        if v:IsA("Tool") and v:FindFirstChild("Handle") and string.find(v.Name, "Fruit") then
+                            if _G.AutoPickFruit then
+                                LocalPlayer.Character.HumanoidRootPart.CFrame = v.Handle.CFrame
+                            end
+                        end
+                    end
+                end
+            end)
+        end
+    end)
+end)
+
+-- 5. Cộng Nhanh Chỉ Số Máu (Defense)
+CreateButton("Cong 250 Diem vao Mau (Defense)", function()
+    pcall(function()
+        game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("AddPoint", "Defense", 250)
+    end)
+end)
+
+-- 6. Cộng Nhanh Chỉ Số Cận Chiến (Melee)
+CreateButton("Cong 250 Diem vao Can Chien (Melee)", function()
+    pcall(function()
+        game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("AddPoint", "Melee", 250)
+    end)
+end)
+
+-- 7. Dịch Chuyển Đến Đảo Khỉ
+CreateButton("Dich Chuyen Den Dao Khi (Jungle)", function()
+    pcall(function()
+        LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-1249, 12, 360)
+    end)
+end)
+
+-- 8. Dịch Chuyển Đến Thị Trấn
+CreateButton("Dich Chuyen Den Thi Tran Chinh", function()
+    pcall(function()
+        LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(623, 17, 1551)
+    end)
+end)
+
+-- 9. Bật Bay Xuyên Tường
+CreateButton("Bat/Tat Bay Xuyen Tuong (No Clip)", function()
+    _G.NoClip = not _G.NoClip
+    task.spawn(function()
+        while _G.NoClip do
+            task.wait()
+            pcall(function()
+                if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                    LocalPlayer.Character.HumanoidRootPart.CanCollide = false
+                end
+            end)
+        end
+    end)
+end)
+
+-- 10. Tự Động Nhặt Rương
+CreateButton("Bat/Tat Tu Dong Nhat Ruong (Kiem Tien)", function()
+    _G.AutoChest = not _G.AutoChest
+    task.spawn(function()
+        while _G.AutoChest do
+            task.wait(0.4)
+            pcall(function()
+                if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                    for _, v in pairs(workspace:GetChildren()) do
+                        if string.find(v.Name, "Chest") and v:FindFirstChild("TouchInterest") then
+                            if _G.AutoChest then
+                                LocalPlayer.Character.HumanoidRootPart.CFrame = v.CFrame
+                            end
+                        end
+                    end
+                end
+            end)
+        end
+    end)
+end)
+
+-- 11. Xóa Hiệu Úng Giảm Lag
+CreateButton("Xoa Hieu Ung & Skin (Giam Lag Max)", function()
+    pcall(function()
+        game:GetService("Lighting").GlobalShadows = false
+        game:GetService("Lighting").FogEnd = 999999
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Fire") or v:IsA("Smoke") then
+                v:Destroy()
+            end
+        end
+    end)
+end)
+
+-- Thông báo thành công
+game:GetService("StarterGui"):SetCore("SendNotification", {
+    Title = "BamboHub Pro Max",
+    Text = "Da tai giao diện thanh cong!",
+    Duration = 4
+})
